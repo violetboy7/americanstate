@@ -21,6 +21,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.55 "Noto Sans KR","Overpass",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+html{-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit}
 :focus-visible{outline:3px solid var(--pick);outline-offset:2px}
@@ -33,18 +34,19 @@ input{font:inherit}
 .top{padding:18px max(4vw,14px) 10px;max-width:1100px;margin:0 auto}
 .top h1{font:800 clamp(24px,6vw,36px)/1.1 "Overpass","Noto Sans KR",sans-serif;margin:0 0 6px;text-wrap:balance}
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.ttl h1{margin:0}
-.cheer{background:var(--pick);color:#fff;font:800 clamp(15px,4vw,19px)/1.25 "Noto Sans KR",sans-serif;padding:8px 14px;border-radius:10px;transform:rotate(2.5deg);box-shadow:0 4px 0 rgba(0,0,0,.15);animation:bob 2.4s ease-in-out infinite;text-align:center}
-@keyframes bob{50%{transform:rotate(-1.5deg) translateY(-2px)}}
 .top p{margin:0;color:var(--soft);font-size:14px}
 .prog{display:flex;align-items:center;gap:10px;margin-top:12px}
 .bar{flex:1;height:10px;border-radius:5px;background:var(--land);border:1px solid var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
 .count{font:600 15px "Overpass",sans-serif;white-space:nowrap}
+.fin{display:none;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--ok);font-weight:700;font-size:15px}
+.fin.on{display:block}
 </style>
 <header class="top">
-<div class="ttl"><h1>미국 50개 주 외우기</h1><div class="cheer" role="note">연우 파이팅!!!!<br>힘내라!!!!</div></div>
+<div class="ttl"><h1>미국 50개 주 외우기</h1></div>
 <p>주를 눌러 영어 이름을 입력하세요. 철자가 모두 맞아야 채워집니다 (대소문자는 상관없어요). 맞힌 주를 다시 누르면 하나씩 가릴 수 있어요.</p>
 <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="count" id="count">0 / 50</span></div>
+<p class="fin" id="fin" role="status">50개 주를 모두 맞혔어요! 축하해요.</p>
 </header>
 
 <style>
@@ -55,12 +57,15 @@ input{font:inherit}
 .ne{--c:var(--ne)}.mw{--c:var(--mw)}.s{--c:var(--s)}.w{--c:var(--w)}
 .st.done{fill:var(--c)}.st.rev{fill:var(--rev)}.st.dc{fill:var(--line);cursor:default}
 .st.sel{fill:var(--pick)!important}
+.st:focus,.chip:focus{outline:none}
+.st:focus-visible{stroke:var(--pick);stroke-width:2.5}
+.chip:focus-visible rect{stroke:var(--pick);stroke-width:2.5}
 .st.heat{fill:color-mix(in srgb,var(--bad) calc(var(--h)*100%),var(--land))}
 .lab{font:600 11px "Overpass",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
 .chip rect{fill:var(--land);stroke:var(--edge);stroke-width:.8;rx:4}
 .chip text{font:600 12px "Overpass",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
 .chip{cursor:pointer}.chip.done rect{fill:var(--c);stroke:none}.chip.done text{fill:#fff}
-.chip.rev rect{fill:var(--rev);stroke:none}.chip.sel rect{fill:var(--pick);stroke:none}.chip.sel text,.chip.rev text{fill:#fff}
+.chip.rev rect{fill:var(--rev);stroke:none}.chip.sel rect{fill:var(--pick)!important;stroke:none}.chip.sel text,.chip.rev text{fill:#fff}
 .chip.heat rect{fill:color-mix(in srgb,var(--bad) calc(var(--h)*100%),var(--land))}
 .lead{stroke:var(--soft);stroke-width:.6}
 .zoom{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;padding:0 max(2vw,8px)}.zoom{flex-wrap:wrap}.zoom>span:first-child{font-size:13px;color:var(--soft)}.qk{display:flex;gap:4px;flex-wrap:wrap}.zoom .qk button{width:34px;height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--land);font:600 14px 'Overpass',sans-serif;padding:0}.zoom .qk button.done{background:var(--c);color:#fff;border-color:transparent}.zoom .qk button.rev{background:var(--rev);color:#fff;border-color:transparent}.zoom .qk button.sel{background:var(--pick);color:#fff;border-color:transparent}
@@ -79,6 +84,7 @@ input{font:inherit}
 .tools{max-width:1100px;margin:12px auto 0;padding:0 max(4vw,14px);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .tools button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;padding:8px 10px}
 .tools .main{background:var(--ink);color:var(--sea);border-color:transparent}
+.tools .warn{background:var(--bad);color:#fff;border-color:transparent;font-weight:700}
 .legend{max-width:1100px;margin:12px auto 0;padding:0 max(4vw,14px);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft)}
 .legend span{display:flex;align-items:center;gap:6px}.legend b{width:12px;height:12px;border-radius:3px;display:inline-block}
 .solved{max-width:1100px;margin:18px auto 0;padding:0 max(4vw,14px)}
@@ -100,7 +106,7 @@ input{font:inherit}
 <section class="solved"><h2 id="solvedTitle">맞힌 주</h2><div class="names" id="names"></div></section>
 
 <style>
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .25s;max-width:720px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .25s;max-width:720px;margin:0 auto;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
 .sheet.open{transform:none}
 .sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sh-top h3{margin:0;font:800 18px "Overpass","Noto Sans KR",sans-serif}
@@ -117,7 +123,8 @@ input{font:inherit}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--bad)}
 .hint{display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--land);border:1px dashed var(--edge);font-size:15px}
 .hint.on{display:block}
-.hint .pat{font:600 18px "Overpass",monospace;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint .pat{font:600 18px "Overpass",monospace;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:2px 22px;margin:4px 0}
+.hint .pat span{white-space:nowrap}
 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ans{display:none;margin-top:6px}.ans.on{display:block}
 .ans strong{font:800 24px "Overpass",sans-serif;display:block}
@@ -179,6 +186,9 @@ let st={solved:{},rev:{},stats:{}};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);st={solved:o.solved||{},rev:o.rev||{},stats:o.stats||{}};}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const stat=n=>st.stats[n]||(st.stats[n]={wrong:0,rev:0,ok:0});
+const Z=Object.freeze({wrong:0,rev:0,ok:0});
+const sv=n=>st.stats[n]||Z;
+for(const k in st.stats){const o=st.stats[k];if(!o||(!o.wrong&&!o.rev&&!o.ok))delete st.stats[k];}
 let showAll=false,heat=false,cur=null,tries=0;
 const els={},chips={},labs={};
 
@@ -203,34 +213,33 @@ CHIPS.forEach((name,i)=>{
 });
 
 function paint(){
-  let n=0;
+  let n=0;const mw=heat?maxWrong():0;
   for(const name of NAMES){
     const done=!!st.solved[name],rv=!st.solved[name]&&!!st.rev[name],show=done||rv||showAll;
     if(done)n++;
     const p=els[name],ch=chips[name];
     const cls=(done||(showAll&&!rv))?'done':rv?'rev':'';
     p.classList.remove('done','rev','sel','heat');ch&&ch.g.classList.remove('done','rev','sel','heat');
-    if(heat){const w=stat(name).wrong,h=Math.min(1,w/Math.max(1,maxWrong()));p.style.setProperty('--h',h);p.classList.add('heat');if(ch){ch.g.style.setProperty('--h',h);ch.g.classList.add('heat');}}
+    if(heat){const w=sv(name).wrong,h=Math.min(1,w/Math.max(1,mw));p.style.setProperty('--h',h);p.classList.add('heat');if(ch){ch.g.style.setProperty('--h',h);ch.g.classList.add('heat');}}
     else{if(cls){p.classList.add(cls);ch&&ch.g.classList.add(cls);}}
     if(name===cur){p.classList.add('sel');ch&&ch.g.classList.add('sel');}
     if(labs[name])labs[name].textContent=show&&!heat?S[name][0]:'';
-    if(ch)ch.t.textContent=show&&!heat?S[name][0]:(heat?String(stat(name).wrong):String(ch.i+1));
+    if(ch)ch.t.textContent=show&&!heat?S[name][0]:(heat?String(sv(name).wrong):String(ch.i+1));
   }
-  $('count').textContent=n+' / 50';$('barFill').style.width=(n*2)+'%';
+  $('count').textContent=n+' / 50'+(n===50?' 완료!':'');$('fin').classList.toggle('on',n===50);$('barFill').style.width=(n*2)+'%';
   const list=NAMES.filter(x=>st.solved[x]||st.rev[x]).sort();
   $('solvedTitle').textContent=`맞힌 주 ${n}개`+(list.length>n?` · 정답 보기 ${list.length-n}개`:'');
   $('names').innerHTML=list.length?list.map(x=>`<button class="${st.solved[x]?'':'rv'}" style="--c:var(--${S[x][2]})" data-n="${x}">${x}</button>`).join(''):'<p class="empty">아직 맞힌 주가 없어요. 지도에서 아무 주나 눌러 보세요.</p>';
   $('heatnote').classList.toggle('on',heat);
   document.querySelectorAll('#qk button').forEach(b=>{const n=b.dataset.n;b.className=n===cur?'sel':st.solved[n]||(showAll&&!st.rev[n])?'done':st.rev[n]?'rev':'';});
 }
-const maxWrong=()=>Math.max(0,...NAMES.map(x=>stat(x).wrong));
+const maxWrong=()=>Math.max(0,...NAMES.map(x=>sv(x).wrong));
 const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 
 $('qk').innerHTML=CHIPS.map((n,i)=>`<button data-n="${n}" style="--c:var(--${S[n][2]})" aria-label="작은 주 ${i+1}">${i+1}</button>`).join('');
 $('qk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.n);});
 const sheet=$('sheet'),inp=$('inp'),msg=$('msg');
 function open(name){
-  if(heat){heat=false;}
   cur=name;tries=0;
   const done=st.solved[name];
   $('askBox').style.display=done?'none':'block';
@@ -239,14 +248,36 @@ function open(name){
   if(done)fillAns(name);
   msg.textContent='';msg.className='msg';inp.value='';
   $('hint').classList.remove('on');dots();
-  sheet.classList.add('open');paint();
+  sheet.classList.add('open');paint();fitSheet();
+  setTimeout(showCur,280);
   if(!done)setTimeout(()=>inp.focus({preventScroll:true}),260);
 }
-function close(){sheet.classList.remove('open');cur=null;inp.blur();paint();}
+function close(){sheet.classList.remove('open');cur=null;inp.blur();sheet.style.bottom='';sheet.style.maxHeight='';document.body.style.paddingBottom='';paint();}
+const VV=window.visualViewport;
+function fitSheet(){
+  if(!sheet.classList.contains('open'))return;
+  const vh=VV?VV.height:innerHeight,kb=VV?Math.max(0,innerHeight-VV.height-VV.offsetTop):0;
+  sheet.style.bottom=kb+'px';sheet.style.maxHeight=(vh-12)+'px';
+  document.body.style.paddingBottom=(sheet.offsetHeight+kb+24)+'px';
+}
+function showCur(){
+  if(!cur||!sheet.classList.contains('open'))return;
+  const t=els[cur];if(!t)return;
+  const r=t.getBoundingClientRect(),top0=(VV?VV.offsetTop:0)+8;
+  const bot=Math.min(sheet.getBoundingClientRect().top,(VV?VV.offsetTop+VV.height:innerHeight))-24;
+  if(r.top>=top0&&r.bottom<=bot)return;
+  const room=bot-top0;
+  const dy=r.height>room?r.top-top0:(r.top+r.height/2)-(top0+room/2);
+  window.scrollBy({top:dy,behavior:'smooth'});
+}
+let vvT=0;
+if(VV){VV.addEventListener('resize',()=>{fitSheet();clearTimeout(vvT);vvT=setTimeout(showCur,150);});VV.addEventListener('scroll',fitSheet);}
+addEventListener('resize',fitSheet);
+if(window.ResizeObserver)new ResizeObserver(()=>fitSheet()).observe(sheet);
 function fillAns(name){$('ansName').textContent=name;$('ansSub').textContent=`${S[name][1]} · ${S[name][0]} · ${RN[S[name][2]]}`;}
 function dots(){$('dots').innerHTML=tries?`<span>틀린 횟수</span>`+[0,1,2].map(i=>`<i class="${i<tries?'on':''}"></i>`).join('')+(tries>3?` +${tries-3}`:''):'';}
 function hint(name){
-  const pat=name.split('').map((ch,i)=>ch===' '?'   ':(i===0?ch:'_')).join(' ');
+  const pat=name.split(' ').map((w,wi)=>'<span>'+w.split('').map((ch,i)=>wi===0&&i===0?ch:'_').join(' ')+'</span>').join('');
   const len=name.replace(/ /g,'').length;
   $('hint').innerHTML=`<div>힌트: <b>${S[name][1]}</b> (${RN[S[name][2]]})</div><div class="pat">${pat}</div><div style="font-size:13px;color:var(--soft)">${len}글자${name.includes(' ')?', 두 단어':''}</div>`;
   $('hint').classList.add('on');
@@ -267,25 +298,32 @@ $('form').addEventListener('submit',e=>{
 });
 inp.addEventListener('input',()=>{if(msg.classList.contains('bad')&&inp.value){msg.textContent='';}});
 $('reveal').addEventListener('click',()=>{if(!cur)return;stat(cur).rev++;st.rev[cur]=1;save();$('askBox').style.display='none';$('ansBox').classList.add('on');$('shTitle').textContent='정답';fillAns(cur);paint();});
-const pickRandom=()=>{const left=NAMES.filter(x=>!st.solved[x]&&x!==cur);if(!left.length){msg.textContent='';close();alertBox();return;}open(left[Math.floor(Math.random()*left.length)]);};
-function alertBox(){$('count').textContent='50 / 50 완료!';}
+const pickRandom=()=>{const left=NAMES.filter(x=>!st.solved[x]&&x!==cur);if(!left.length){msg.textContent='';close();window.scrollTo({top:0,behavior:'smooth'});return;}open(left[Math.floor(Math.random()*left.length)]);};
 $('skip').addEventListener('click',pickRandom);$('next').addEventListener('click',pickRandom);$('rand').addEventListener('click',pickRandom);
 $('unsolve').addEventListener('click',()=>{if(!cur)return;delete st.solved[cur];delete st.rev[cur];save();close();});
 $('shClose').addEventListener('click',close);$('close2').addEventListener('click',close);
 $('showAll').addEventListener('click',()=>{showAll=true;heat=false;paint();});
-$('hideAll').addEventListener('click',()=>{showAll=false;heat=false;st.solved={};st.rev={};save();close();});
+let armT=0;
+function disarm(){const b=$('hideAll');delete b.dataset.arm;b.textContent='모든 주 이름 가리기';b.classList.remove('warn');clearTimeout(armT);}
+$('hideAll').addEventListener('click',()=>{
+  const b=$('hideAll'),has=NAMES.some(x=>st.solved[x]||st.rev[x]);
+  showAll=false;heat=false;
+  if(has&&!b.dataset.arm){b.dataset.arm='1';b.textContent='한 번 더 누르면 맞힌 기록 삭제';b.classList.add('warn');clearTimeout(armT);armT=setTimeout(disarm,3000);close();return;}
+  if(has){st.solved={};st.rev={};save();}
+  disarm();close();
+});
 $('names').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.n);});
 
 const modal=$('modal');
 function rank(key,box,unit){
-  const arr=NAMES.map(n=>[n,stat(n)[key]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const arr=NAMES.map(n=>[n,sv(n)[key]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(!arr.length){$(box).innerHTML='<p class="empty">아직 기록이 없어요.</p>';return;}
   const mx=arr[0][1];
   $(box).innerHTML='<div class="rk">'+arr.map(([n,v],i)=>`<span>${i+1}</span><span class="nm">${n}<small>${S[n][1]} · ${RN[S[n][2]]}</small></span><span class="v">${v}${unit}</span><span></span><span class="tr"><i style="width:${Math.round(v/mx*100)}%"></i></span><span></span>`).join('')+'</div>';
 }
 function openStats(){
   rank('wrong','rkWrong','번');rank('rev','rkRev','번');
-  const nv=NAMES.filter(n=>!stat(n).ok);
+  const nv=NAMES.filter(n=>!sv(n).ok);
   $('neverT').textContent=`아직 한 번도 못 맞힌 주 ${nv.length}개`;
   $('never').innerHTML=nv.length?nv.map(n=>`<span>${S[n][1]}</span>`).join(''):'<p class="empty">모든 주를 한 번 이상 맞혔어요.</p>';
   modal.classList.add('open');
