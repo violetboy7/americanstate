@@ -43,7 +43,7 @@ input{font:inherit}
 </style>
 <header class="top">
 <div class="ttl"><h1>미국 50개 주 외우기</h1><div class="cheer" role="note">연우 파이팅!!!!<br>힘내라!!!!</div></div>
-<p>주를 눌러 영어 이름을 입력하세요. 철자가 모두 맞아야 채워집니다 (대소문자는 상관없어요).</p>
+<p>주를 눌러 영어 이름을 입력하세요. 철자가 모두 맞아야 채워집니다 (대소문자는 상관없어요). 맞힌 주를 다시 누르면 하나씩 가릴 수 있어요.</p>
 <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="count" id="count">0 / 50</span></div>
 </header>
 
@@ -133,7 +133,7 @@ input{font:inherit}
 <div class="acts"><button class="btn2" id="reveal">정답 보기</button><button class="btn2" id="skip">다른 주</button></div>
 </div>
 <div class="ans" id="ansBox"><strong id="ansName"></strong><span id="ansSub"></span>
-<div class="acts"><button class="btn" id="next">다음 문제</button><button class="btn2" id="close2">닫기</button></div></div>
+<div class="acts"><button class="btn" id="next">다음 문제</button><button class="btn2" id="unsolve">이 주 다시 가리기</button><button class="btn2" id="close2">닫기</button></div></div>
 </div>
 
 <style>
@@ -270,6 +270,7 @@ $('reveal').addEventListener('click',()=>{if(!cur)return;stat(cur).rev++;st.rev[
 const pickRandom=()=>{const left=NAMES.filter(x=>!st.solved[x]&&x!==cur);if(!left.length){msg.textContent='';close();alertBox();return;}open(left[Math.floor(Math.random()*left.length)]);};
 function alertBox(){$('count').textContent='50 / 50 완료!';}
 $('skip').addEventListener('click',pickRandom);$('next').addEventListener('click',pickRandom);$('rand').addEventListener('click',pickRandom);
+$('unsolve').addEventListener('click',()=>{if(!cur)return;delete st.solved[cur];delete st.rev[cur];save();close();});
 $('shClose').addEventListener('click',close);$('close2').addEventListener('click',close);
 $('showAll').addEventListener('click',()=>{showAll=true;heat=false;paint();});
 $('hideAll').addEventListener('click',()=>{showAll=false;heat=false;st.solved={};st.rev={};save();close();});
