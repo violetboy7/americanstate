@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>미국 50개 주 외우기</title>
+<title>미국 주 · 국가 외우기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,7 @@
 --rev:light-dark(#9aa6ab,#5d6d74);--bad:light-dark(#c62828,#ff7b7b);--ok:light-dark(#1b7f3a,#5fd38a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.55 "Noto Sans KR","Overpass",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 html{-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -46,12 +47,16 @@ input{font:inherit}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:700}
 </style>
 <header class="top">
-<div class="ttl"><h1>미국 50개 주 외우기</h1></div>
+<div class="ttl"><h1>미국 주 · 국가 외우기</h1></div>
+<nav class="tabs" role="tablist" aria-label="공부 종류"><button id="tStates" role="tab" aria-selected="true">미국 주</button><button id="tAnth" role="tab" aria-selected="false">국가</button></nav>
+<div id="stTop">
 <p id="desc">주를 눌러 영어 이름을 입력하세요. 철자가 모두 맞아야 채워집니다 (대소문자는 상관없어요). 맞힌 주를 다시 누르면 하나씩 가릴 수 있어요.</p>
 <div class="modes" role="group" aria-label="퀴즈 종류"><button id="mName" aria-pressed="true">주 이름 퀴즈</button><button id="mCap" aria-pressed="false">주도 퀴즈</button></div>
 <div class="prog"><div class="bar"><i id="barFill"></i></div><span class="count" id="count">0 / 50</span></div>
 <p class="fin" id="fin" role="status">50개 주를 모두 맞혔어요! 축하해요.</p>
+</div>
 </header>
+<div id="pStates">
 
 <style>
 .mapwrap{max-width:1100px;margin:0 auto;padding:0 max(2vw,6px);position:relative}
@@ -112,10 +117,68 @@ input{font:inherit}
 <span><b style="background:var(--ne)"></b>북동부</span><span><b style="background:var(--mw)"></b>중서부</span><span><b style="background:var(--s)"></b>남부</span><span><b style="background:var(--w)"></b>서부</span><span><b style="background:var(--rev)"></b>정답 보기로 확인</span>
 </div>
 <section class="solved"><h2 id="solvedTitle">맞힌 주</h2><div class="names" id="names"></div></section>
+</div>
+
+<style>
+.tabs{display:flex;gap:4px;margin:12px 0 2px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:10px 18px;min-height:46px;font-weight:700;font-size:16px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pick)}
+.anth{max-width:820px;margin:0 auto;padding:0 max(4vw,14px)}
+.anth .modes{margin-top:4px}
+.anote{color:var(--soft);font-size:14px;margin:10px 0}
+.lyr,.qlines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lyr li,.qlines li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--land);border:1px solid var(--line);font:700 13px/24px "Overpass",sans-serif;text-align:center;margin-top:1px}
+.en{font:600 17px/1.45 "Overpass",sans-serif}
+.ko{font-size:14px;color:var(--soft);margin-top:2px}
+.lyr.noko .ko{display:none}
+.tgl{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;min-height:40px;cursor:pointer}
+.tgl input{width:20px;height:20px;accent-color:var(--pick)}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px;font-size:14px;color:var(--soft)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--land);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:38px;min-width:42px;padding:0 10px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.sm{min-height:40px!important;padding:0 14px!important;font-size:14px}
+.qprog{margin:10px 0;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qprog.all{padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--ok)}
+.qlines li.bl{border:2px dashed var(--edge);background:var(--land)}
+.qlines li.ok{border:2px solid var(--ok)}
+.qlines li.gave{border:2px solid var(--rev)}
+.bbody{flex:1;display:flex;flex-direction:column;gap:8px}
+.bbody textarea{width:100%;resize:none;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font:17px/1.4 "Overpass",sans-serif}
+.bbody textarea.shake{animation:sh .35s}
+.bacts{display:flex;flex-wrap:wrap;gap:6px}
+.res{margin:0;font-size:15px;color:var(--bad)}
+.res b{font:800 18px "Overpass",sans-serif}
+.hintline{font:600 16px/1.6 "Overpass",monospace;letter-spacing:.04em;background:var(--card);border:1px dashed var(--edge);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.diff{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:600 16px/1.8 "Overpass",sans-serif;overflow-wrap:anywhere}
+.diff del{color:var(--bad);text-decoration-thickness:2px;background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:4px;padding:0 3px}
+.diff .pun{color:light-dark(#b45309,#f0a050);text-decoration:underline dotted 2px;text-underline-offset:4px;background:color-mix(in srgb,#f59e0b 14%,transparent);border-radius:4px;padding:0 3px}
+.diff .gap{color:var(--ok);letter-spacing:.12em;white-space:nowrap;padding:0 2px}
+.dnote{font:400 12px/1.5 "Noto Sans KR",sans-serif;color:var(--soft);margin:6px 0 0}
+.tag{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
+.ok .tag{color:var(--ok)}.gave .tag{color:var(--soft)}
+</style>
+<section class="anth" id="pAnthem" hidden>
+<div class="modes" role="group" aria-label="국가 보기 종류"><button id="aRead" aria-pressed="true">원문</button><button id="aQuiz" aria-pressed="false">문제</button></div>
+<div id="aReadBox">
+<p class="anote">The Star-Spangled Banner · 1절 (프랜시스 스콧 키, 1814년 작사 · 1931년 미국 국가 지정)</p>
+<ol class="lyr" id="lyr"></ol>
+<label class="tgl"><input type="checkbox" id="kOn" checked>한글 뜻 보기</label>
+<p class="anote">hailed, watched는 옛날식으로 hail'd, watch'd라고 쓰기도 해요. 문제에서는 둘 다 정답이에요. 문장부호(쉼표, 따옴표, 느낌표, 물음표)는 문제에서도 똑같이 써야 해요.</p>
+</div>
+<div id="aQuizBox" hidden>
+<div class="qbar"><span>빈 줄 수</span><div class="seg" id="nSel" role="group" aria-label="빈 줄 수"><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="8">전부</button></div><span style="flex:1"></span><button class="btn sm" id="newQ">새 문제</button></div>
+<p class="anote">빈 줄에 가사를 입력하고 확인을 누르세요 (Enter도 돼요). 대소문자는 상관없지만 쉼표, 따옴표('), 느낌표, 물음표 같은 문장부호는 원문과 똑같아야 정답이에요.</p>
+<div class="qprog" id="qprog"></div>
+<ol class="qlines" id="qlines"></ol>
+</div>
+</section>
 
 <style>
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .25s;max-width:720px;margin:0 auto;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
-.sheet.open{transform:none}
+.sheet{visibility:hidden;transition:transform .25s,visibility 0s linear .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .25s}
 .sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sh-top h3{margin:0;font:800 18px "Overpass","Noto Sans KR",sans-serif}
 .x{width:44px;height:44px;border:0;background:transparent;font-size:24px;border-radius:10px}
@@ -195,8 +258,8 @@ const svg=$('map');
 const KEY='usStatesQuiz.v1';
 // 저장 구조: {solved,rev,stats}=주 이름 퀴즈, cap:{solved,rev,stats}=주도 퀴즈, mode:'name'|'cap'
 const pick=x=>({solved:(x&&x.solved)||{},rev:(x&&x.rev)||{},stats:(x&&x.stats)||{}});
-let st={...pick(),cap:pick(),mode:'name'};
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);st={...pick(o),cap:pick(o.cap),mode:o.mode==='cap'?'cap':'name'};}}catch(e){}
+let st={...pick(),cap:pick(),mode:'name',tab:'states',anth:{n:3}};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);st={...pick(o),cap:pick(o.cap),mode:o.mode==='cap'?'cap':'name',tab:o.tab==='anth'?'anth':'states',anth:{n:[2,3,4,8].includes(o.anth&&o.anth.n)?o.anth.n:3}};}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const isCap=()=>st.mode==='cap';
 const Q=()=>isCap()?st.cap:st;              // 현재 퀴즈의 기록
@@ -407,6 +470,131 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)startD=0;};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('click',e=>{if(moved>8)return;const t=e.target.closest('[data-n]');if(t)open(t.dataset.n);});
 svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-n]');if(t){e.preventDefault();open(t.dataset.n);}}});
+// ===== 국가 탭 =====
+const AL=["O! say can you see, by the dawn's early light,",
+"What so proudly we hailed at the twilight's last gleaming,",
+"Whose broad stripes and bright stars through the perilous fight,",
+"O'er the ramparts we watched, were so gallantly streaming?",
+"And the rockets' red glare, the bombs bursting in air,",
+"Gave proof through the night that our flag was still there,",
+"O! say, does that star-spangled banner yet wave",
+"O'er the land of the free, and the home of the brave?"];
+const AK=["오, 보이는가, 이른 새벽빛 속에",
+"어젯밤 황혼의 마지막 빛 속에서 우리가 그토록 자랑스럽게 환호했던 것이",
+"넓은 줄무늬와 빛나는 별들이, 위험한 싸움 내내",
+"우리가 지켜보던 성벽 위로 그토록 늠름하게 휘날리던 그것이?",
+"로켓의 붉은 섬광과 하늘에서 터지는 포탄들이",
+"밤새 우리 깃발이 아직 그곳에 있음을 보여 주었네",
+"오, 말해 보라, 저 별이 빛나는 깃발이 아직도 휘날리는가",
+"자유인의 땅, 용감한 이들의 고향 위에?"];
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 비교용 정리: 휴대폰의 둥근 따옴표(’ “)는 일반 따옴표로, 여러 칸 띄어쓰기는 한 칸으로. 대소문자만 무시하고 문장부호는 그대로 비교
+const nrm=t=>t.replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const low=t=>nrm(t).toLowerCase();
+// 옛 표기(hail'd, watch'd)도 정답
+const ALT={1:[AL[1].replace('hailed',"hail'd")],3:[AL[3].replace('watched',"watch'd")]};
+const answers=i=>[AL[i],...(ALT[i]||[])];
+const isRight=(v,i)=>answers(i).some(a=>low(v)===low(a));
+// 편집 거리(글자 추가·삭제·바꿈·앞뒤 뒤바뀜을 각각 1로 계산)
+function lev(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},(_,i)=>{const r=new Array(m+1).fill(0);r[0]=i;return r;});for(let j=0;j<=m;j++)d[0][j]=j;for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[n][m];}
+// 정답과 얼마나 가까운지(%) — 문장부호도 글자로 계산, 틀렸을 때는 최대 99%
+const pct1=(v,a)=>{const x=low(v),y=low(a),mx=Math.max(x.length,y.length)||1;return Math.max(0,Math.min(99,Math.round((1-lev(x,y)/mx)*100)));};
+const bestAns=(v,i)=>answers(i).reduce((b,a)=>pct1(v,a)>pct1(v,b)?a:b);
+const simPct=(v,i)=>pct1(v,bestAns(v,i));
+// 단어 단위: r=쓴 그대로, n=소문자(문장부호 포함), l=글자만
+const words=t=>nrm(t).split(' ').filter(Boolean).map(r=>({r,n:r.toLowerCase(),l:r.toLowerCase().replace(/[^a-z0-9]/g,'')}));
+// 틀린 곳 표시: 내 답 기준. 틀린 단어=빨간 줄, 문장부호만 다른 단어=주황 점선, 빠진 단어=글자 수만큼 밑줄 (정답 단어는 보여 주지 않음)
+function diffHTML(v,i){
+  const ans=bestAns(v,i),u=words(v),a=words(ans),n=u.length,m=a.length;
+  const dp=Array.from({length:n+1},()=>new Int16Array(m+1));
+  for(let x=n-1;x>=0;x--)for(let y=m-1;y>=0;y--)dp[x][y]=u[x].n===a[y].n?dp[x+1][y+1]+1:Math.max(dp[x+1][y],dp[x][y+1]);
+  const out=[];let x=0,y=0,bad=0,miss=0,pun=0,run={d:[],ins:[]};
+  const gap=w=>`<span class="gap" title="빠진 단어">${'_'.repeat(w.r.length).split('').join(' ')}</span>`;
+  const flush=()=>{
+    const used=new Set();
+    run.d.forEach(w=>{const k=run.ins.findIndex((z,zi)=>!used.has(zi)&&z.l&&z.l===w.l);
+      if(k>=0){used.add(k);pun++;out.push(`<span class="pun" title="문장부호가 달라요">${esc(w.r)}</span>`);}else{bad++;out.push(`<del>${esc(w.r)}</del>`);}});
+    run.ins.forEach((z,zi)=>{if(!used.has(zi)){miss++;out.push(gap(z));}});
+    run={d:[],ins:[]};
+  };
+  while(x<n||y<m){
+    if(x<n&&y<m&&u[x].n===a[y].n){flush();out.push(esc(u[x].r));x++;y++;}
+    else if(y>=m||(x<n&&dp[x+1][y]>=dp[x][y+1])){run.d.push(u[x]);x++;}
+    else{run.ins.push(a[y]);y++;}
+  }
+  flush();
+  const sum=[bad?`틀리거나 더 쓴 단어 ${bad}개`:'',pun?`문장부호가 다른 단어 ${pun}개`:'',miss?`빠진 단어 ${miss}개`:''].filter(Boolean).join(' · ');
+  return `<div>${out.join(' ')}</div><p class="dnote">${sum||'띄어쓰기를 확인해 보세요.'}<br>빨간 줄: 틀리거나 필요 없는 단어 · 주황 점선: 철자는 맞고 문장부호(쉼표·따옴표·느낌표 등)가 다른 단어 · 초록 밑줄: 빠진 단어 (밑줄 수 = 글자 수)</p>`;
+}
+const firstLetters=ans=>ans.split(' ').map(w=>w.replace(/[A-Za-z]/g,(c,i,s)=>{const k=s.search(/[A-Za-z]/);return i===k?c:'_';})).join('  ');
+
+$('lyr').innerHTML=AL.map((l,i)=>`<li><span class="no">${i+1}</span><div><div class="en">${esc(l)}</div><div class="ko">${AK[i]}</div></div></li>`).join('');
+$('kOn').addEventListener('change',e=>$('lyr').classList.toggle('noko',!e.target.checked));
+
+let qset=[],qs={};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newQuiz(){
+  const n=Math.min(8,st.anth.n),prev=qset.join();
+  let pk=[];
+  for(let k=0;k<30;k++){pk=shuffle([...AL.keys()]).slice(0,n).sort((x,y)=>x-y);if(n>=8||pk.join()!==prev)break;}
+  qset=pk;qs={};qset.forEach(i=>qs[i]={tries:0,done:'',hint:0,diff:false,last:''});
+  renderQuiz();
+}
+function blankBody(i){
+  const q=qs[i];
+  if(q.done==='ok')return `<div class="bbody"><span class="tag">정답!${q.tries?` (${q.tries}번 틀린 뒤)`:''}</span><span class="en">${esc(AL[i])}</span></div>`;
+  if(q.done==='gave')return `<div class="bbody"><span class="tag">정답 보기로 확인</span><span class="en">${esc(AL[i])}</span></div>`;
+  return `<div class="bbody"><textarea rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${i+1}번째 줄 가사" placeholder="${i+1}번째 줄을 입력하세요">${esc(q.last)}</textarea>
+<div class="bacts"><button class="btn sm" data-a="chk">확인</button><button class="btn2 sm" data-a="hint"${q.hint>=2?' disabled':''}>${['힌트 보기','힌트 더 보기','힌트 모두 표시'][q.hint]}</button>${q.tries?`<button class="btn2 sm" data-a="diff">${q.diff?'틀린 곳 접기':'어디가 틀렸지?'}</button>`:''}<button class="btn2 sm" data-a="gave">정답 보기</button></div>
+${q.hint===1?`<div class="hintline">첫 글자: <b>${esc(AL[i].match(/[A-Za-z]/)[0])}</b> …</div>`:q.hint===2?`<div class="hintline">${esc(firstLetters(AL[i]))}</div>`:''}
+<p class="res" aria-live="polite">${q.tries&&q.chk&&!q.empty?`아쉬워요. 정답과 <b>${simPct(q.chk,i)}%</b> 비슷해요.`:q.empty?'가사를 입력해 주세요.':''}</p>
+${q.diff&&q.chk?`<div class="diff">${diffHTML(q.chk,i)}</div>`:''}</div>`;
+}
+function renderLine(i){const li=document.querySelector(`#qlines li[data-i="${i}"]`);li.className=qs[i].done?qs[i].done:'bl';li.innerHTML=`<span class="no">${i+1}</span>`+blankBody(i);}
+function renderQuiz(){
+  $('qlines').innerHTML=AL.map((l,i)=>qset.includes(i)?`<li data-i="${i}" class="bl"></li>`:`<li><span class="no">${i+1}</span><span class="en">${esc(l)}</span></li>`).join('');
+  qset.forEach(renderLine);updProg();
+  document.querySelectorAll('#nSel button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===st.anth.n)));
+}
+function updProg(){
+  const ok=qset.filter(i=>qs[i].done==='ok').length,gv=qset.filter(i=>qs[i].done==='gave').length,all=ok+gv===qset.length;
+  const box=$('qprog');box.classList.toggle('all',all);
+  box.innerHTML=all?`<span>${ok===qset.length?`빈 줄 ${ok}개를 모두 맞혔어요!`:`${qset.length}줄 중 ${ok}줄 맞힘 · 정답 보기 ${gv}줄`}</span><button class="btn sm" data-a="new">새 문제</button>`:`<span>맞힌 줄 ${ok} / ${qset.length}${gv?` · 정답 보기 ${gv}`:''}</span>`;
+}
+function focusNext(from){const nx=qset.find(i=>i>from&&!qs[i].done)??qset.find(i=>!qs[i].done);if(nx!==undefined){const t=document.querySelector(`#qlines li[data-i="${nx}"] textarea`);t&&t.focus();}}
+function check(i){
+  const li=document.querySelector(`#qlines li[data-i="${i}"]`),ta=li.querySelector('textarea'),v=ta.value,q=qs[i];
+  q.last=v;q.empty=!nrm(v).length;
+  if(q.empty){renderLine(i);return;}
+  if(isRight(v,i)){q.done='ok';renderLine(i);updProg();focusNext(i);return;}
+  q.tries++;q.chk=v;renderLine(i);
+  const t=document.querySelector(`#qlines li[data-i="${i}"] textarea`);t.classList.add('shake');t.focus();t.setSelectionRange(t.value.length,t.value.length);
+}
+$('qlines').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=+b.closest('li').dataset.i,q=qs[i],ta=b.closest('li').querySelector('textarea');
+  if(ta)q.last=ta.value;
+  if(b.dataset.a==='chk')check(i);
+  else if(b.dataset.a==='hint'){q.hint=Math.min(2,q.hint+1);renderLine(i);}
+  else if(b.dataset.a==='diff'){q.diff=!q.diff;renderLine(i);}
+  else if(b.dataset.a==='gave'){q.done='gave';renderLine(i);updProg();}
+});
+$('qlines').addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();check(+e.target.closest('li').dataset.i);}});
+$('qprog').addEventListener('click',e=>{if(e.target.closest('[data-a="new"]'))newQuiz();});
+$('newQ').addEventListener('click',newQuiz);
+$('nSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.anth.n=+b.dataset.k;save();newQuiz();});
+function setSub(q){$('aRead').setAttribute('aria-pressed',String(!q));$('aQuiz').setAttribute('aria-pressed',String(q));$('aReadBox').hidden=q;$('aQuizBox').hidden=!q;if(q&&!qset.length)newQuiz();}
+$('aRead').addEventListener('click',()=>setSub(false));
+$('aQuiz').addEventListener('click',()=>setSub(true));
+function setTab(t){
+  st.tab=t;save();
+  $('tStates').setAttribute('aria-selected',String(t==='states'));$('tAnth').setAttribute('aria-selected',String(t==='anth'));
+  $('stTop').hidden=$('pStates').hidden=t!=='states';$('pAnthem').hidden=t!=='anth';
+  if(t!=='states'){modal.classList.remove('open');if(sheet.classList.contains('open'))close();}
+}
+$('tStates').addEventListener('click',()=>setTab('states'));
+$('tAnth').addEventListener('click',()=>setTab('anth'));
+setTab(st.tab);
 paint();
 }
 </script>
