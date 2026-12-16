@@ -165,11 +165,11 @@ input{font:inherit}
 <p class="anote">The Star-Spangled Banner · 1절 (프랜시스 스콧 키, 1814년 작사 · 1931년 미국 국가 지정)</p>
 <ol class="lyr" id="lyr"></ol>
 <label class="tgl"><input type="checkbox" id="kOn" checked>한글 뜻 보기</label>
-<p class="anote">hailed, watched는 옛날식으로 hail'd, watch'd라고 쓰기도 해요. 문제에서는 둘 다 정답이에요. 문장부호(쉼표, 따옴표, 느낌표, 물음표)는 문제에서도 똑같이 써야 해요.</p>
+<p class="anote">hail'd, watch'd는 hailed, watched의 옛날식 표기예요. 문제에서는 위 원문 그대로(따옴표, 쉼표, 느낌표, 물음표, 대시 포함) 써야 정답이에요.</p>
 </div>
 <div id="aQuizBox" hidden>
 <div class="qbar"><span>빈 줄 수</span><div class="seg" id="nSel" role="group" aria-label="빈 줄 수"><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="8">전부</button></div><span style="flex:1"></span><button class="btn sm" id="newQ">새 문제</button></div>
-<p class="anote">빈 줄에 가사를 입력하고 확인을 누르세요 (Enter도 돼요). 대소문자는 상관없지만 쉼표, 따옴표('), 느낌표, 물음표 같은 문장부호는 원문과 똑같아야 정답이에요.</p>
+<p class="anote">빈 줄에 가사를 입력하고 확인을 누르세요 (Enter도 돼요). 대소문자는 상관없지만 쉼표, 따옴표('), 느낌표, 물음표, 대시(-) 같은 문장부호는 원문과 똑같아야 정답이에요.</p>
 <div class="qprog" id="qprog"></div>
 <ol class="qlines" id="qlines"></ol>
 </div>
@@ -472,11 +472,11 @@ svg.addEventListener('click',e=>{if(moved>8)return;const t=e.target.closest('[da
 svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-n]');if(t){e.preventDefault();open(t.dataset.n);}}});
 // ===== 국가 탭 =====
 const AL=["O! say can you see, by the dawn's early light,",
-"What so proudly we hailed at the twilight's last gleaming,",
+"What so proudly we hail'd at the twilight's last gleaming,",
 "Whose broad stripes and bright stars through the perilous fight,",
-"O'er the ramparts we watched, were so gallantly streaming?",
+"O'er the ramparts we watch'd, were so gallantly streaming?",
 "And the rockets' red glare, the bombs bursting in air,",
-"Gave proof through the night that our flag was still there,",
+"Gave proof through the night that our flag was still there -",
 "O! say, does that star-spangled banner yet wave",
 "O'er the land of the free, and the home of the brave?"];
 const AK=["오, 보이는가, 이른 새벽빛 속에",
@@ -489,10 +489,10 @@ const AK=["오, 보이는가, 이른 새벽빛 속에",
 "자유인의 땅, 용감한 이들의 고향 위에?"];
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 비교용 정리: 휴대폰의 둥근 따옴표(’ “)는 일반 따옴표로, 여러 칸 띄어쓰기는 한 칸으로. 대소문자만 무시하고 문장부호는 그대로 비교
-const nrm=t=>t.replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const nrm=t=>t.replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim().replace(/\s*-$/,' -');
 const low=t=>nrm(t).toLowerCase();
 // 옛 표기(hail'd, watch'd)도 정답
-const ALT={1:[AL[1].replace('hailed',"hail'd")],3:[AL[3].replace('watched',"watch'd")]};
+const ALT={};
 const answers=i=>[AL[i],...(ALT[i]||[])];
 const isRight=(v,i)=>answers(i).some(a=>low(v)===low(a));
 // 편집 거리(글자 추가·삭제·바꿈·앞뒤 뒤바뀜을 각각 1로 계산)
